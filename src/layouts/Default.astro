@@ -1,0 +1,81 @@
+---
+import { languages } from '../i18n/config';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import Footer from '../components/Footer.astro';
+import Base from './Base.astro';
+
+interface Props {
+  title: string;
+  lang: string;
+  description: string;
+  contact_header?: string;
+  contact_email?: string;
+  site_problems_header?: string;
+  site_report_issues?: string;
+  site_disclaimer?: string;
+  site_privacy?: string;
+  site_copyright?: string;
+  open_letter_cta?: string;
+}
+
+const {
+  title,
+  lang,
+  description,
+  contact_header,
+  contact_email,
+  site_problems_header,
+  site_report_issues,
+  site_disclaimer,
+  site_privacy,
+  site_copyright,
+  open_letter_cta = "Read our open letter opposing the Android Developer Verification program",
+} = Astro.props;
+
+const languageEntries = Object.entries(languages);
+---
+<Base 
+  title={title} 
+  lang={lang} 
+  description={description} 
+>
+  <div id="kao-banner"></div>
+  <script is:inline src="/banner.js?id=kao-banner&link=none&size=normal&hidebutton=off"></script>
+  <div class="open-letter-cta">
+    <a href="/open-letter">{open_letter_cta}</a>
+  </div>
+  <header>
+    <h1>{title}</h1>
+    <span class="header-icons">
+      <a href="https://techhub.social/@keepandroidopen" class="header-icon-link" aria-label="Mastodon" title="Mastodon" rel="me" target="_blank"><span class="social-icon icon-mastodon" style="width:20px;height:20px"></span></a>
+      <a href="https://bsky.app/profile/keepandroidopen.bsky.social" class="header-icon-link" aria-label="BlueSky" title="BlueSky" target="_blank"><span class="social-icon icon-bluesky" style="width:20px;height:20px"></span></a>
+      <a href="https://x.com/AlteredDeal" class="header-icon-link" aria-label="Twitter" title="Twitter" target="_blank"><span class="social-icon icon-x" style="width:20px;height:20px"></span></a>
+      <a href="https://linkedin.com/company/keepandroidopen" class="header-icon-link" aria-label="LinkedIn" title="LinkedIn" target="_blank"><span class="social-icon icon-linkedin" style="width:20px;height:20px"></span></a>
+      <ThemeToggle />
+    </span>
+    <div class="lang-menu">
+      {languageEntries.map(([code, { label, path }], i) => (
+        <>
+          {i > 0 && ' | '}
+          {code === lang
+            ? <strong>{label}</strong>
+            : <a href={path}>{label}</a>
+          }
+        </>
+      ))}
+    </div>
+  </header>
+  <main>
+    <slot />
+  </main>
+  <Footer
+    contact_header={contact_header}
+    contact_email={contact_email}
+    site_problems_header={site_problems_header}
+    site_report_issues={site_report_issues}
+    site_disclaimer={site_disclaimer}
+    site_privacy={site_privacy}
+    site_copyright={site_copyright}
+  />
+
+</Base>

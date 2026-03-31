@@ -1,0 +1,394 @@
+---
+import { languages, markdownify, isRtl } from '../i18n/config';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import { glob } from 'node:fs/promises';
+
+interface Props {
+  title: string;
+  lang: string;
+  description: string;
+}
+
+const {
+  title,
+  lang,
+  description,
+} = Astro.props;
+
+const dir = isRtl(lang) ? "rtl" : "ltr";
+
+// Pick a random lockdown image at build time for social media previews
+const lockdownImages: string[] = [];
+for await (const entry of glob('public/img/lockdowns/*.{png,jpg,jpeg,webp}')) {
+  lockdownImages.push(entry.replace(/^public/, ''));
+}
+const ogImage = lockdownImages.length > 0
+  ? `https://keepandroidopen.org${lockdownImages[Math.floor(Math.random() * lockdownImages.length)]}`
+  : 'https://keepandroidopen.org/img/keepandroidopen.png';
+---
+<!DOCTYPE html>
+<html lang={lang} dir={dir}>
+<head>
+  <title>{title}</title>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content={description}>
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:image" content={ogImage}>
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content={title}>
+  <meta name="twitter:image" content={ogImage}>
+  <link rel="me" href="https://techhub.social/@keepandroidopen">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+
+  <!-- <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.colors.min.css"> -->
+  <style is:global>
+  
+    main {
+      max-width: 1200px;
+      margin-left: auto;
+      margin-right: auto;
+      padding: 2em;
+    }
+    
+    h1 {
+      /* font-size: 46px; */
+      /* font-weight: 600; */
+      /* color: #2c3e50; */
+      /* margin: 0; */
+      /* display: flex; */
+      align-items: center;
+      gap: 20px;
+      text-align: center;
+      /* margin-left: auto; */
+      /* margin-right: auto; */
+    }
+
+    h1::before,
+    h1::after {
+      content: '';
+      flex: 1;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #3498db, transparent);
+      max-width: 100px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .outerlync {
+      /* cursor: not-allowed; */
+      display: inline-block;
+      background: transparent;
+    }
+
+    .innerlync {
+      transform-style: preserve-3d;
+      transition: ease-out 0.6s;
+    }
+
+    .outerlync:hover .innerlync {
+      transition: ease-in-out 2.5s;
+      transform: rotate(1800deg) rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+    }
+
+    .lang-menu {
+      text-align: center;
+      font-size: smaller;
+      padding-bottom: 0.5em;
+      margin-left: 20px;
+      margin-right: 20px;
+      margin-bottom: 0.5em;
+      border-bottom: 1px solid lightgray;
+    }
+
+    .lang-menu a {
+      white-space: nowrap;
+    }
+
+    .open-letter-cta {
+      text-align: center;
+      padding: 0.75rem 1rem;
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      border-bottom: 3px solid #3498db;
+    }
+
+    .open-letter-cta a {
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.1rem;
+      text-decoration: none;
+      letter-spacing: 0.02em;
+    }
+
+    .open-letter-cta a:hover {
+      text-decoration: underline;
+    }
+
+    footer {
+      /* padding: 0px; */
+      /* margin: 0px; */
+      font-size: 14px;
+      line-height: 1.6;
+      width: 100%;
+      border-top: 1px solid #dee2e6;
+    }
+
+    .li-list {
+      list-style: none;
+      align-items: center;
+      vertical-align: middle;
+      background-repeat: no-repeat;
+      background-position: left center;
+      padding-inline-start: 2em;
+      line-height: 1.5;
+      content: "➤ ";
+    }
+
+    .li-list::before {
+      margin-inline-end: 0.5em;
+    }
+
+    .li-money::before {
+      mask: url('/img/money_bag.svg') no-repeat center / contain;
+      -webkit-mask: url('/img/money_bag.svg') no-repeat center / contain;
+      background-color: var(--pico-color);
+      width: 1em;
+      height: 1em;
+      content: "";
+      display: inline-block;
+      margin-inline-start: -1.5em;
+      margin-inline-end: 0.5em;
+    }
+
+    .li-terms::before {
+      mask: url('/img/contract_edit.svg') no-repeat center / contain;
+      -webkit-mask: url('/img/contract_edit.svg') no-repeat center / contain;
+      background-color: var(--pico-color);
+      width: 1em;
+      height: 1em;
+      content: "";
+      display: inline-block;
+      margin-inline-start: -1.5em;
+      margin-inline-end: 0.5em;
+    }
+
+    .li-id::before {
+      mask: url('/img/id_card.svg') no-repeat center / contain;
+      -webkit-mask: url('/img/id_card.svg') no-repeat center / contain;
+      background-color: var(--pico-color);
+      width: 1em;
+      height: 1em;
+      content: "";
+      display: inline-block;
+      margin-inline-start: -1.5em;
+      margin-inline-end: 0.5em;
+    }
+
+    .li-signing::before {
+      mask: url('/img/fingerprint.svg') no-repeat center / contain;
+      -webkit-mask: url('/img/fingerprint.svg') no-repeat center / contain;
+      background-color: var(--pico-color);
+      width: 1em;
+      height: 1em;
+      content: "";
+      display: inline-block;
+      margin-inline-start: -1.5em;
+      margin-inline-end: 0.5em;
+    }
+
+    .li-appids::before {
+      mask: url('/img/receipt.svg') no-repeat center / contain;
+      -webkit-mask: url('/img/receipt.svg') no-repeat center / contain;
+      background-color: var(--pico-color);
+      width: 1em;
+      height: 1em;
+      content: "";
+      display: inline-block;
+      margin-inline-start: -1.5em;
+      margin-inline-end: 0.5em;
+    }
+
+    .header-icons {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .header-icon-link {
+      padding: 0.5rem;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .header-icon-link:hover {
+      opacity: 0.8;
+    }
+
+    /* Social media icons – CSS mask with brand colors */
+    .social-icon {
+      display: inline-block;
+      -webkit-mask-size: contain;
+      mask-size: contain;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      mask-position: center;
+    }
+
+    .icon-mastodon {
+      -webkit-mask-image: url('/img/mastodon.svg');
+      mask-image: url('/img/mastodon.svg');
+      background-color: #6364FF;
+    }
+
+    .icon-bluesky {
+      -webkit-mask-image: url('/img/bluesky.svg');
+      mask-image: url('/img/bluesky.svg');
+      background-color: #1185FE;
+    }
+
+    .icon-x {
+      -webkit-mask-image: url('/img/x-twitter.svg');
+      mask-image: url('/img/x-twitter.svg');
+      background-color: #14171A;
+    }
+
+    [data-theme="dark"] .icon-mastodon {
+      background-color: #858AFA;
+    }
+
+    [data-theme="dark"] .icon-bluesky {
+      background-color: #409CFF;
+    }
+
+    [data-theme="dark"] .icon-x {
+      background-color: #E7E9EA;
+    }
+
+    .icon-linkedin {
+      -webkit-mask-image: url('/img/linkedin.svg');
+      mask-image: url('/img/linkedin.svg');
+      background-color: #0A66C2;
+    }
+
+    [data-theme="dark"] .icon-linkedin {
+      background-color: #5BA4E5;
+    }
+
+    .callout-warning {
+      border-inline-start: 4px solid #d32f2f;
+      background: rgba(211, 47, 47, 0.08);
+      padding: 1rem 1.5rem;
+      margin: 1.5rem 0;
+      border-start-end-radius: 0.5rem;
+      border-end-end-radius: 0.5rem;
+    }
+
+    .callout-warning h3 {
+      margin-top: 0;
+      color: #d32f2f;
+    }
+
+    .callout-warning blockquote {
+      border-inline-start: none;
+      background: rgba(211, 47, 47, 0.08);
+      border-radius: 0.5rem;
+      padding: 1rem 1.5rem;
+      margin: 1rem 0;
+      font-style: italic;
+      font-size: 1.05em;
+      color: var(--pico-color);
+      quotes: "\201C" "\201D";
+    }
+
+    .callout-warning blockquote p::before {
+      content: open-quote;
+      font-size: 1.5em;
+      font-weight: bold;
+      color: #d32f2f;
+      margin-inline-end: 0.15em;
+      vertical-align: -0.15em;
+      line-height: 0;
+    }
+
+    .callout-warning blockquote p::after {
+      content: close-quote;
+      font-size: 1.5em;
+      font-weight: bold;
+      color: #d32f2f;
+      margin-inline-start: 0.1em;
+      vertical-align: -0.15em;
+      line-height: 0;
+    }
+
+    [data-theme="dark"] .callout-warning {
+      background: rgba(211, 47, 47, 0.15);
+    }
+
+    [data-theme="dark"] .callout-warning h3 {
+      color: #ef5350;
+    }
+
+    [data-theme="dark"] .callout-warning blockquote {
+      background: rgba(211, 47, 47, 0.12);
+    }
+
+    [data-theme="dark"] .callout-warning blockquote p::before,
+    [data-theme="dark"] .callout-warning blockquote p::after {
+      color: #ef5350;
+    }
+
+    details > summary {
+      list-style: none;
+      cursor: pointer;
+    }
+
+    details > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details > summary > h4 {
+      display: inline;
+    }
+
+    details > summary::before {
+      content: '▸';
+      font-size: 1.5em;
+      display: inline-block;
+      margin-inline-end: 0.4em;
+      transition: transform 0.2s ease;
+    }
+
+    details[open] > summary::before {
+      transform: rotate(90deg);
+    }
+
+  </style>
+</head>
+<body>
+  <slot />
+  <script is:inline>
+    function openDetailsForHash() {
+      var hash = location.hash;
+      if (!hash) return;
+      var target = document.querySelector(hash);
+      if (!target) return;
+      var el = target;
+      while (el) {
+        if (el.tagName === 'DETAILS') el.open = true;
+        el = el.parentElement;
+      }
+      target.scrollIntoView();
+    }
+    openDetailsForHash();
+    window.addEventListener('hashchange', openDetailsForHash);
+  </script>
+</body>
+</html>
